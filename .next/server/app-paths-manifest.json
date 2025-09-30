@@ -1,0 +1,9 @@
+{
+  "/booking/page": "app/booking/page.js",
+  "/api/availability/route": "app/api/availability/route.js",
+  "/api/bookings/route": "app/api/bookings/route.js",
+  "/page": "app/page.js",
+  "/api/sessions/route": "app/api/sessions/route.js",
+  "/widget-demo/page": "app/widget-demo/page.js",
+  "/api/inventory/route": "app/api/inventory/route.js"
+}

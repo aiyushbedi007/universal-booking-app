@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Universal Booking Widget Demo</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 2rem;
+            background: #f9fafb;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+        .header h1 {
+            color: #1f2937;
+            margin-bottom: 0.5rem;
+        }
+        .header p {
+            color: #6b7280;
+            font-size: 1.1rem;
+        }
+        .demo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+        .demo-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        .demo-card h3 {
+            margin: 0 0 0.5rem 0;
+            color: #1f2937;
+        }
+        .demo-card p {
+            margin: 0 0 1rem 0;
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+        .booking-widget {
+            min-height: 400px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            background: #f9fafb;
+        }
+        .code-example {
+            background: #1f2937;
+            color: #e5e7eb;
+            padding: 1rem;
+            border-radius: 8px;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 0.8rem;
+            margin-top: 1rem;
+            overflow-x: auto;
+        }
+        .stats {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+        .stats h3 {
+            margin: 0 0 1rem 0;
+            color: #1f2937;
+        }
+        .logs {
+            max-height: 200px;
+            overflow-y: auto;
+            background: #f3f4f6;
+            padding: 1rem;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Universal Booking Widget Demo</h1>
+            <p>Test different booking flows for salon, class, and rental verticals</p>
+        </div>
+
+        <div class="stats">
+            <h3>Widget Analytics</h3>
+            <div id="widget-logs" class="logs">
+                Loading logs...
+            </div>
+            <button onclick="clearLogs()" style="margin-top: 1rem; padding: 0.5rem 1rem; background: #ef4444; color: white; border: none; border-radius: 4px; cursor: pointer;">Clear Logs</button>
+        </div>
+
+        <div class="demo-grid">
+            <!-- Salon Booking -->
+            <div class="demo-card">
+                <h3>💇‍♀️ Salon Booking</h3>
+                <p>Service → Provider → Time Slot flow with per-slot scheduling</p>
+                <div class="booking-widget" data-ghl-booking="salon"></div>
+                <div class="code-example">
+&lt;div data-ghl-booking="salon"&gt;&lt;/div&gt;
+&lt;script src="/widget.js"&gt;&lt;/script&gt;
+                </div>
+            </div>
+
+            <!-- Class Booking -->
+            <div class="demo-card">
+                <h3>🧘‍♀️ Class Booking</h3>
+                <p>Fixed session times with seat capacity management</p>
+                <div class="booking-widget" data-ghl-booking="class"></div>
+                <div class="code-example">
+&lt;div data-ghl-booking="class"&gt;&lt;/div&gt;
+&lt;script src="/widget.js"&gt;&lt;/script&gt;
+                </div>
+            </div>
+
+            <!-- Rental Booking -->
+            <div class="demo-card">
+                <h3>🏠 Rental Booking</h3>
+                <p>Date range selection with inventory management</p>
+                <div class="booking-widget" data-ghl-booking="rental"></div>
+                <div class="code-example">
+&lt;div data-ghl-booking="rental"&gt;&lt;/div&gt;
+&lt;script src="/widget.js"&gt;&lt;/script&gt;
+                </div>
+            </div>
+        </div>
+
+        <div class="demo-card">
+            <h3>🔧 Custom Configuration</h3>
+            <p>Test with external configuration file</p>
+            <div class="booking-widget" data-config="/api/config?vertical=salon"></div>
+            <div class="code-example">
+&lt;div data-config="/api/config?vertical=salon"&gt;&lt;/div&gt;
+&lt;script src="/widget.js"&gt;&lt;/script&gt;
+            </div>
+        </div>
+    </div>
+
+    <script src="/widget.js"></script>
+    <script>
+        // Update logs every 2 seconds
+        function updateLogs() {
+            const logsContainer = document.getElementById('widget-logs');
+            try {
+                const logs = window.GHLBooking?.logs() || [];
+                const recentLogs = logs.slice(-10); // Show last 10 logs
+                
+                if (recentLogs.length === 0) {
+                    logsContainer.textContent = 'No logs available';
+                } else {
+                    logsContainer.innerHTML = recentLogs
+                        .map(log => `<div>[${log.timestamp.split('T')[1].split('.')[0]}] ${log.event}: ${JSON.stringify(log, null, 2).substring(0, 100)}...</div>`)
+                        .join('\n');
+                }
+            } catch (e) {
+                logsContainer.textContent = 'Error loading logs: ' + e.message;
+            }
+        }
+
+        function clearLogs() {
+            if (window.GHLBooking?.clearLogs) {
+                window.GHLBooking.clearLogs();
+                updateLogs();
+            }
+        }
+
+        // Listen for booking events
+        window.addEventListener('ghl-booking-success', function(event) {
+            console.log('Booking successful:', event.detail);
+            alert('Booking successful! Check console for details.');
+        });
+
+        window.addEventListener('ghl-booking-error', function(event) {
+            console.log('Booking error:', event.detail);
+            alert('Booking error: ' + event.detail);
+        });
+
+        // Start log updates
+        setInterval(updateLogs, 2000);
+        updateLogs();
+    </script>
+</body>
+</html>
